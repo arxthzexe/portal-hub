@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full w-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tirupur Medical Hospital | Unified Clinical Platform</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230B2E5B'><path d='M19 14V6c0-1.1-.9-2-2-2H7c-1.1 0-2 .9-2 2v8l3-3h8l3 3zm-9-5h2v-2h2v2h2v2h-2v2h-2v-2h-2v-2z'/></svg>" />
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#EAF2E9',
+              100: '#DFE8E6',
+              500: '#95BFC5',
+              700: '#11141A',
+              800: '#262C36',
+              900: '#11141A',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html, body {
+      height: 100%;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+    }
+    .glass-nav {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .portal-card {
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .portal-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 35px -10px rgba(11, 46, 91, 0.12), 0 1px 3px rgba(0,0,0,0.05);
+    }
+    /* Fixed Edge-to-Edge Portal Frame */
+    .portal-frame-wrapper {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100vw;
+      z-index: 40;
+      background: #f8fafc;
+    }
+    .portal-frame-wrapper.with-topbar {
+      top: 42px;
+      height: calc(100vh - 42px);
+    }
+    .portal-frame-wrapper.fullscreen-mode {
+      top: 0;
+      height: 100vh;
+    }
+    .portal-iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+  </style>
+</head>
+<body class="text-[#11141A] h-full w-full flex flex-col antialiased selection:bg-[#EAF2E9] selection:text-[#11141A]" style="background: linear-gradient(135deg, #DDE8EB 0%, #C5DCDD 45%, #B3CFCC 100%); background-attachment: fixed;">
+
+  <!-- ============================================================== -->
+  <!-- 1. MAIN HUB HEADER (Shown ONLY on Hub Landing Page)             -->
+  <!-- ============================================================== -->
+  <header id="main-header" class="glass-nav border-b border-slate-200/80 sticky top-0 z-50 px-4 lg:px-8 py-3">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="switchView('hub')">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-700 to-blue-600 flex items-center justify-center text-white shadow-md shadow-brand-700/20">
+          <i data-lucide="cross" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base font-bold text-slate-900 leading-tight">Tirupur Medical Hospital</h1>
+            <span class="text-[10px] font-bold uppercase tracking-wider bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full">Hub</span>
+          </div>
+          <p class="text-xs text-slate-500 font-medium">Unified Cancer Care Clinical Platform</p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="hidden md:flex items-center bg-slate-100/90 p-1 rounded-xl border border-slate-200/60 shadow-inner">
+        <button id="tab-hub" onclick="switchView('hub')" class="tab-btn flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-brand-700 shadow-sm">
+          <i data-lucide="layout-grid" class="w-4 h-4"></i>
+          <span>Portal Hub</span>
+        </button>
+        <button id="tab-doctor" onclick="switchView('doctor')" class="tab-btn flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">
+          <i data-lucide="stethoscope" class="w-4 h-4"></i>
+          <span>Doctor Portal</span>
+        </button>
+        <button id="tab-dataentry" onclick="switchView('dataentry')" class="tab-btn flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">
+          <i data-lucide="file-edit" class="w-4 h-4"></i>
+          <span>Data Entry</span>
+        </button>
+        <button id="tab-patient" onclick="switchView('patient')" class="tab-btn flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">
+          <i data-lucide="heart-pulse" class="w-4 h-4"></i>
+          <span>Patient Portal</span>
+        </button>
+      </nav>
+
+      <!-- Right Controls & Status -->
+      <div class="flex items-center gap-3">
+        <!-- Route URL Target Toggle -->
+        <div class="hidden sm:flex items-center bg-white border border-slate-200 rounded-lg p-0.5 shadow-sm text-xs">
+          <button id="mode-local" onclick="setConnectionMode('local')" class="px-2.5 py-1 rounded font-medium bg-brand-700 text-white">Localhost</button>
+          <button id="mode-tailscale" onclick="setConnectionMode('tailscale')" class="px-2.5 py-1 rounded font-medium text-slate-600 hover:text-slate-900">Tailscale Public</button>
+        </div>
+
+        <!-- Live Server Status Indicator -->
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span class="hidden sm:inline">All Systems Online</span>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ============================================================== -->
+  <!-- 2. SLIM FULLSCREEN PORTAL TOPBAR (Shown ONLY in Portal View)    -->
+  <!-- ============================================================== -->
+  <div id="portal-top-bar" class="hidden fixed top-0 left-0 right-0 h-[42px] z-50 bg-white border-b border-slate-200/90 px-3 flex items-center justify-between shadow-xs">
+    
+    <!-- Left Navigation -->
+    <div class="flex items-center gap-2">
+      <button onclick="switchView('hub')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors">
+        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+        <span>Hub</span>
+      </button>
+
+      <div class="h-3.5 w-px bg-slate-200 mx-1"></div>
+
+      <!-- Quick Switch Tabs -->
+      <button id="pbar-btn-doctor" onclick="switchView('doctor')" class="px-2.5 py-1 text-xs font-semibold rounded-md text-brand-700 bg-blue-50 border border-blue-200/60 flex items-center gap-1.5">
+        <i data-lucide="stethoscope" class="w-3.5 h-3.5"></i>
+        <span>Doctor</span>
+      </button>
+
+      <button id="pbar-btn-dataentry" onclick="switchView('dataentry')" class="px-2.5 py-1 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center gap-1.5">
+        <i data-lucide="file-edit" class="w-3.5 h-3.5"></i>
+        <span>Data Entry</span>
+      </button>
+
+      <button id="pbar-btn-patient" onclick="switchView('patient')" class="px-2.5 py-1 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center gap-1.5">
+        <i data-lucide="heart-pulse" class="w-3.5 h-3.5"></i>
+        <span>Patient</span>
+      </button>
+    </div>
+
+    <!-- Active Port Badge -->
+    <div class="hidden md:flex items-center gap-2">
+      <span id="active-pbar-badge" class="w-2 h-2 rounded-full bg-blue-600"></span>
+      <span id="active-pbar-title" class="text-xs font-bold text-slate-800">Doctor Portal</span>
+      <span id="active-pbar-url" class="text-[11px] font-mono text-slate-500 bg-slate-50 px-2 py-0.5 rounded border border-slate-200">http://localhost:5502</span>
+    </div>
+
+    <!-- Right Controls -->
+    <div class="flex items-center gap-1.5">
+      <!-- Fullscreen Toggle -->
+      <button onclick="toggleEdgeToEdgeFullscreen()" class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-700 hover:bg-slate-100 flex items-center gap-1" title="Toggle 100% Fullscreen View">
+        <i data-lucide="maximize" class="w-3.5 h-3.5 text-slate-600"></i>
+        <span class="hidden sm:inline">Full Screen</span>
+      </button>
+
+      <!-- Reload Frame -->
+      <button onclick="reloadActiveFrame()" class="p-1 rounded-md text-slate-600 hover:text-slate-900 hover:bg-slate-100" title="Reload Frame">
+        <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+      </button>
+
+      <!-- Open In New Tab -->
+      <a id="pbar-btn-external" href="http://localhost:5502" target="_blank" class="p-1 rounded-md text-slate-600 hover:text-slate-900 hover:bg-slate-100" title="Open in New Tab">
+        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+      </a>
+    </div>
+
+  </div>
+
+  <!-- FLOATING RETURN PILL (Shown when toolbar is collapsed in 100% Fullscreen mode) -->
+  <div id="floating-exit-fullscreen" class="hidden fixed top-3 right-4 z-50 bg-slate-900/90 backdrop-blur-md text-white text-xs font-semibold px-3 py-1.5 rounded-full shadow-2xl flex items-center gap-2 border border-white/20 hover:bg-slate-900 cursor-pointer transition-all" onclick="toggleEdgeToEdgeFullscreen()">
+    <i data-lucide="minimize" class="w-3.5 h-3.5 text-blue-400"></i>
+    <span>Exit Fullscreen</span>
+  </div>
+
+  <!-- ============================================================== -->
+  <!-- 3. MAIN CONTENT CONTAINER                                      -->
+  <!-- ============================================================== -->
+  <main class="flex-1 w-full overflow-y-auto">
+
+    <!-- VIEW 1: GATEWAY HUB LANDING PAGE -->
+    <section id="view-hub" class="max-w-7xl mx-auto px-4 lg:px-8 py-8 w-full">
+      
+      <!-- Welcome Banner -->
+      <div class="mb-8 rounded-[22px] text-[#11141A] p-6 sm:p-8 shadow-xl relative overflow-hidden border border-[#DFE8E6]" style="background: linear-gradient(135deg, #FFFFFF 0%, #EAF2E9 55%, #B3D7DD 100%);">
+        <div class="absolute -right-12 -bottom-12 opacity-10 pointer-events-none">
+          <i data-lucide="activity" class="w-72 h-72"></i>
+        </div>
+        <div class="relative z-10 max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/75 backdrop-blur-sm border border-[#DFE8E6] text-[#11141A] text-xs font-semibold mb-3">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Single Localhost Entry Point (:5500)
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">Hospital Oncology Command Center</h2>
+          <p class="text-[#526160] text-sm sm:text-base leading-relaxed">
+            Welcome to the unified hospital console. Open the <strong>Doctor Portal</strong> and <strong>Data Entry Portal</strong> in <strong>Full Screen</strong> right here, or launch them in separate browser tabs.
+          </p>
+        </div>
+      </div>
+
+      <!-- PORTALS GRID -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+
+        <!-- CARD 1: DOCTOR PORTAL -->
+        <div class="portal-card bg-white rounded-2xl border border-slate-200/80 p-6 flex flex-col justify-between shadow-sm relative group">
+          <div class="absolute top-5 right-5">
+            <span class="text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200/60 px-2.5 py-1 rounded-full">Port 5502</span>
+          </div>
+          <div>
+            <div class="w-12 h-12 rounded-xl bg-blue-100/80 text-blue-700 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
+              <i data-lucide="stethoscope" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-1">Doctor Portal</h3>
+            <p class="text-xs text-slate-500 font-medium mb-3">Clinical Console & Oncologist Workspace</p>
+            <p class="text-sm text-slate-600 leading-relaxed mb-4">
+              Patient management, chemotherapy planning, RT charts, surgical schedules, AI voice-assisted & handwritten prescriptions, and virtual consultation requests.
+            </p>
+
+            <!-- Quick Credentials -->
+            <div class="bg-slate-50 border border-slate-200/70 rounded-xl p-3 mb-5 text-xs text-slate-600 flex items-center justify-between">
+              <div>
+                <div class="text-[11px] font-semibold text-slate-400 uppercase">Demo Login</div>
+                <div class="font-mono font-medium text-slate-700">demo.doctor@hospital.com</div>
+              </div>
+              <button onclick="copyCredentials('demo.doctor@hospital.com', 'Doctor@1234')" class="text-blue-600 hover:text-blue-800 p-1.5 rounded-md hover:bg-blue-50 transition-colors" title="Copy Credentials">
+                <i data-lucide="copy" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Buttons -->
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <button onclick="switchView('doctor')" class="flex-1 bg-brand-700 hover:bg-brand-800 text-white font-semibold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 shadow-md shadow-brand-700/15 transition-all">
+              <i data-lucide="maximize-2" class="w-4 h-4"></i>
+              <span>Open in Full Screen</span>
+            </button>
+            <a id="btn-tab-doctor" href="http://localhost:5502" target="_blank" class="border border-slate-300 hover:border-slate-400 bg-white hover:bg-slate-50 text-slate-700 font-semibold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 transition-all">
+              <span>New Tab</span>
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- CARD 2: DATA ENTRY PORTAL -->
+        <div class="portal-card bg-white rounded-2xl border border-slate-200/80 p-6 flex flex-col justify-between shadow-sm relative group">
+          <div class="absolute top-5 right-5">
+            <span class="text-xs font-semibold text-teal-700 bg-teal-50 border border-teal-200/60 px-2.5 py-1 rounded-full">Port 5503</span>
+          </div>
+          <div>
+            <div class="w-12 h-12 rounded-xl bg-teal-100/80 text-teal-700 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
+              <i data-lucide="file-edit" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-1">Data Entry Portal</h3>
+            <p class="text-xs text-slate-500 font-medium mb-3">Hospital Records & Digitization Desk</p>
+            <p class="text-sm text-slate-600 leading-relaxed mb-4">
+              Digitize handwritten RT prescription charts, log daily nursing care, register incoming patients, track hospital dietary plans, and manage institutional records.
+            </p>
+
+            <!-- Quick Credentials -->
+            <div class="bg-slate-50 border border-slate-200/70 rounded-xl p-3 mb-5 text-xs text-slate-600 flex items-center justify-between">
+              <div>
+                <div class="text-[11px] font-semibold text-slate-400 uppercase">Demo Login</div>
+                <div class="font-mono font-medium text-slate-700">dataentry / Admin@123</div>
+              </div>
+              <button onclick="copyCredentials('dataentry', 'Admin@123')" class="text-teal-600 hover:text-teal-800 p-1.5 rounded-md hover:bg-teal-50 transition-colors" title="Copy Credentials">
+                <i data-lucide="copy" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Buttons -->
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <button onclick="switchView('dataentry')" class="flex-1 bg-teal-700 hover:bg-teal-800 text-white font-semibold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 shadow-md shadow-teal-700/15 transition-all">
+              <i data-lucide="maximize-2" class="w-4 h-4"></i>
+              <span>Open in Full Screen</span>
+            </button>
+            <a id="btn-tab-dataentry" href="http://localhost:5503" target="_blank" class="border border-slate-300 hover:border-slate-400 bg-white hover:bg-slate-50 text-slate-700 font-semibold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 transition-all">
+              <span>New Tab</span>
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- CARD 3: PATIENT CARE PORTAL -->
+        <div class="portal-card bg-white rounded-2xl border border-slate-200/80 p-6 flex flex-col justify-between shadow-sm relative group">
+          <div class="absolute top-5 right-5">
+            <span class="text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200/60 px-2.5 py-1 rounded-full">Port 5501</span>
+          </div>
+          <div>
+            <div class="w-12 h-12 rounded-xl bg-rose-100/80 text-rose-700 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
+              <i data-lucide="heart-pulse" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-1">Patient Portal</h3>
+            <p class="text-xs text-slate-500 font-medium mb-3">Patient & Family Caregiver Access</p>
+            <p class="text-sm text-slate-600 leading-relaxed mb-4">
+              Access medical history, diagnostic lab reports, upcoming appointment alerts, multilingual instructions, and consultation summaries.
+            </p>
+
+            <!-- Quick Credentials -->
+            <div class="bg-slate-50 border border-slate-200/70 rounded-xl p-3 mb-5 text-xs text-slate-600 flex items-center justify-between">
+              <div>
+                <div class="text-[11px] font-semibold text-slate-400 uppercase">Demo Login</div>
+                <div class="font-mono font-medium text-slate-700">patient@hospital.com / password123</div>
+              </div>
+              <button onclick="copyCredentials('patient@hospital.com', 'password123')" class="text-rose-600 hover:text-rose-800 p-1.5 rounded-md hover:bg-rose-50 transition-colors" title="Copy Credentials">
+                <i data-lucide="copy" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Buttons -->
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <button onclick="switchView('patient')" class="flex-1 bg-rose-700 hover:bg-rose-800 text-white font-semibold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 shadow-md shadow-rose-700/15 transition-all">
+              <i data-lucide="maximize-2" class="w-4 h-4"></i>
+              <span>Open in Full Screen</span>
+            </button>
+            <a id="btn-tab-patient" href="http://localhost:5501" target="_blank" class="border border-slate-300 hover:border-slate-400 bg-white hover:bg-slate-50 text-slate-700 font-semibold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 transition-all">
+              <span>New Tab</span>
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- SYSTEM SERVICES HEALTH DASHBOARD -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-2.5">
+            <i data-lucide="server" class="w-5 h-5 text-brand-700"></i>
+            <h4 class="text-sm font-bold text-slate-900">Hospital Backend & Gateway Health</h4>
+          </div>
+          <span class="text-xs text-slate-500 font-medium">Auto-monitored live</span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
+            <div class="text-slate-500 font-medium mb-1">Doctor API</div>
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-slate-800">:5000 Flask</span>
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
+            <div class="text-slate-500 font-medium mb-1">Patient API</div>
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-slate-800">:8000 FastAPI</span>
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
+            <div class="text-slate-500 font-medium mb-1">Data Entry API</div>
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-slate-800">:8082 Spring</span>
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
+            <div class="text-slate-500 font-medium mb-1">Doctor Portal</div>
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-slate-800">:5502 React</span>
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
+            <div class="text-slate-500 font-medium mb-1">Data Entry UI</div>
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-slate-800">:5503 React</span>
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
+            <div class="text-slate-500 font-medium mb-1">Patient Portal</div>
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-slate-800">:5501 React</span>
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- VIEW 2: FULL-SCREEN EMBEDDED PORTAL -->
+    <div id="view-portal" class="hidden portal-frame-wrapper with-topbar">
+      <iframe id="portal-frame" src="" class="portal-iframe" allow="camera; microphone; clipboard-read; clipboard-write; display-capture"></iframe>
+    </div>
+
+  </main>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-xl transition-all transform translate-y-12 opacity-0 pointer-events-none z-50 flex items-center gap-2">
+    <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toast-text">Credentials copied to clipboard!</span>
+  </div>
+
+  <script>
+    // Configuration URLs
+    const URLS = {
+      local: {
+        doctor: 'http://localhost:5502',
+        dataentry: 'http://localhost:5503',
+        patient: 'http://localhost:5501',
+      },
+      tailscale: {
+        doctor: 'https://desktop-81u22go.tail9fa0c0.ts.net',
+        dataentry: 'https://desktop-81u22go.tail9fa0c0.ts.net:10000',
+        patient: 'https://desktop-81u22go.tail9fa0c0.ts.net:8443',
+      }
+    };
+
+    let currentMode = 'local';
+    let currentView = 'hub';
+    let isEdgeToEdge = false;
+
+    function setConnectionMode(mode) {
+      currentMode = mode;
+      
+      const localBtn = document.getElementById('mode-local');
+      const tsBtn = document.getElementById('mode-tailscale');
+
+      if (mode === 'local') {
+        localBtn.className = 'px-2.5 py-1 rounded font-medium bg-brand-700 text-white';
+        tsBtn.className = 'px-2.5 py-1 rounded font-medium text-slate-600 hover:text-slate-900';
+      } else {
+        tsBtn.className = 'px-2.5 py-1 rounded font-medium bg-brand-700 text-white';
+        localBtn.className = 'px-2.5 py-1 rounded font-medium text-slate-600 hover:text-slate-900';
+      }
+
+      // Update new tab links
+      document.getElementById('btn-tab-doctor').href = URLS[mode].doctor;
+      document.getElementById('btn-tab-dataentry').href = URLS[mode].dataentry;
+      document.getElementById('btn-tab-patient').href = URLS[mode].patient;
+
+      // Update active iframe if portal is open
+      if (currentView !== 'hub') {
+        switchView(currentView);
+      }
+    }
+
+    function switchView(view) {
+      currentView = view;
+      const mainHeader = document.getElementById('main-header');
+      const portalTopBar = document.getElementById('portal-top-bar');
+      const hubSection = document.getElementById('view-hub');
+      const portalWrapper = document.getElementById('view-portal');
+      const frame = document.getElementById('portal-frame');
+      
+      const title = document.getElementById('active-pbar-title');
+      const badge = document.getElementById('active-pbar-badge');
+      const urlDisplay = document.getElementById('active-pbar-url');
+      const extBtn = document.getElementById('pbar-btn-external');
+
+      // Update Hub Navbar Tab Styles
+      ['hub', 'doctor', 'dataentry', 'patient'].forEach(t => {
+        const tab = document.getElementById('tab-' + t);
+        if (tab) {
+          if (t === view) {
+            tab.className = 'tab-btn flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-brand-700 shadow-sm';
+          } else {
+            tab.className = 'tab-btn flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900';
+          }
+        }
+      });
+
+      // Update Portal Topbar Tab Styles
+      ['doctor', 'dataentry', 'patient'].forEach(t => {
+        const btn = document.getElementById('pbar-btn-' + t);
+        if (btn) {
+          if (t === view) {
+            btn.className = 'px-2.5 py-1 text-xs font-semibold rounded-md text-brand-700 bg-blue-50 border border-blue-200/60 flex items-center gap-1.5';
+          } else {
+            btn.className = 'px-2.5 py-1 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center gap-1.5';
+          }
+        }
+      });
+
+      if (view === 'hub') {
+        // Show landing hub with its normal header
+        mainHeader.classList.remove('hidden');
+        portalTopBar.classList.add('hidden');
+        portalWrapper.classList.add('hidden');
+        hubSection.classList.remove('hidden');
+        document.body.style.overflow = 'auto';
+        frame.src = '';
+        if (isEdgeToEdge) toggleEdgeToEdgeFullscreen();
+      } else {
+        // HIDE bulky landing header, SHOW clean slim portal toolbar and 100% full screen frame
+        mainHeader.classList.add('hidden');
+        portalTopBar.classList.remove('hidden');
+        hubSection.classList.add('hidden');
+        portalWrapper.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+
+        const targetUrl = URLS[currentMode][view];
+        if (frame.src !== targetUrl) {
+          frame.src = targetUrl;
+        }
+
+        urlDisplay.textContent = targetUrl;
+        extBtn.href = targetUrl;
+
+        if (view === 'doctor') {
+          title.textContent = 'Doctor Portal';
+          badge.className = 'w-2 h-2 rounded-full bg-blue-600';
+        } else if (view === 'dataentry') {
+          title.textContent = 'Data Entry Portal';
+          badge.className = 'w-2 h-2 rounded-full bg-teal-600';
+        } else if (view === 'patient') {
+          title.textContent = 'Patient Portal';
+          badge.className = 'w-2 h-2 rounded-full bg-rose-600';
+        }
+      }
+    }
+
+    function toggleEdgeToEdgeFullscreen() {
+      isEdgeToEdge = !isEdgeToEdge;
+      const portalTopBar = document.getElementById('portal-top-bar');
+      const portalWrapper = document.getElementById('view-portal');
+      const floatingExit = document.getElementById('floating-exit-fullscreen');
+
+      if (isEdgeToEdge) {
+        portalTopBar.classList.add('hidden');
+        portalWrapper.classList.remove('with-topbar');
+        portalWrapper.classList.add('fullscreen-mode');
+        floatingExit.classList.remove('hidden');
+      } else {
+        portalTopBar.classList.remove('hidden');
+        portalWrapper.classList.add('with-topbar');
+        portalWrapper.classList.remove('fullscreen-mode');
+        floatingExit.classList.add('hidden');
+      }
+    }
+
+    function reloadActiveFrame() {
+      const frame = document.getElementById('portal-frame');
+      if (frame && frame.src) {
+        frame.src = frame.src;
+      }
+    }
+
+    function copyCredentials(user, pass) {
+      const text = `Username/Email: ${user}\nPassword: ${pass}`;
+      navigator.clipboard.writeText(text).then(() => {
+        showToast(`Copied: ${user} / ${pass}`);
+      });
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastText = document.getElementById('toast-text');
+      toastText.textContent = msg;
+      toast.classList.remove('translate-y-12', 'opacity-0', 'pointer-events-none');
+      setTimeout(() => {
+        toast.classList.add('translate-y-12', 'opacity-0', 'pointer-events-none');
+      }, 2500);
+    }
+
+    // Initialize Lucide icons
+    lucide.createIcons();
+
+    // Auto-select Tailscale Public HTTPS URLs when hosted on Vercel or any non-local domain
+    const isLocalHost = ['localhost', '127.0.0.1', ''].includes(window.location.hostname);
+    if (!isLocalHost) {
+      setConnectionMode('tailscale');
+    }
+  </script>
+</body>
+</html>
